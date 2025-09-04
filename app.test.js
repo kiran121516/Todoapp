@@ -1,10 +1,25 @@
-const request = require('supertest');
-const app = require('./app');
+const http = require('http');
 
-describe('App', () => {
-  it('should respond to GET / with 200', async () => {
-    const res = await request(app).get('/');
-    expect(res.statusCode).toBe(200);
-    expect(res.text).toMatch(/hello/i); // Adjust based on your response
+describe('HTTP Server', () => {
+  let server;
+  beforeAll((done) => {
+    server = require('./index');
+    done();
+  });
+
+  afterAll((done) => {
+    server.close(done);
+  });
+
+  it('should respond with Hello, World!', (done) => {
+    http.get('http://127.0.0.1:3000/', (res) => {
+      let data = '';
+      res.on('data', chunk => data += chunk);
+      res.on('end', () => {
+        expect(res.statusCode).toBe(200);
+        expect(data).toBe('Hello, World!\n');
+        done();
+      });
+    });
   });
 });
